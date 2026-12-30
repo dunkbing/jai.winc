@@ -1,0 +1,195 @@
+{
+  "$schema": "https://winc.si/schema/plugin.schema.json",
+  "manifestVersion": 1,
+  "type": "declarative",
+  "license": "MIT",
+  "id": "dunkbing.jai",
+  "name": "%plugin.name%",
+  "version": "0.1.0",
+  "winc": ">=0.4.0",
+  "description": "%plugin.description%",
+  "platforms": [
+    "macos",
+    "linux"
+  ],
+  "permissions": [
+    {
+      "kind": "process",
+      "command": "sh"
+    },
+    {
+      "kind": "process",
+      "command": "jails"
+    }
+  ],
+  "requires": [
+    {
+      "program": "jails",
+      "message": "%requires.jails%",
+      "url": "https://github.com/SogoCZE/Jails"
+    }
+  ],
+  "problemPatterns": {
+    "jai": [
+      {
+        "regexp": "^(.+?\\.jai):(\\d+),(\\d+): (Error|Warning|Info): (.*?)\\s*$",
+        "file": 1,
+        "line": 2,
+        "column": 3,
+        "severity": 4,
+        "message": 5
+      }
+    ]
+  },
+  "contributes": {
+    "languageServers": [
+      {
+        "language": "jai",
+        "command": "jails",
+        "rootMarkers": [
+          {
+            "files": [
+              "jails.json",
+              "build.jai",
+              "first.jai"
+            ]
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "id": "run-file",
+        "title": "%command.runFile%",
+        "shell": false,
+        "command": "sh",
+        "args": [
+          "-c",
+          "case $(uname) in Darwin) n=jai-macos ;; *) n=jai-linux ;; esac\nj=$(command -v jai || command -v $n) || { echo \"Jai compiler not found: put jai or $n in PATH\" >&2; exit 127; }\ncase $1 in\nbuild) exec \"$j\" \"$2\" -quiet -no_color ;;\nproject)\n  for f in build.jai first.jai; do [ -f \"$f\" ] && exec \"$j\" \"$f\" -quiet -no_color; done\n  echo \"No build.jai or first.jai in $PWD\" >&2; exit 1 ;;\nesac\nd=$(mktemp -d) || exit\ntrap 'rm -rf \"$d\"' EXIT\n\"$j\" \"$2\" -quiet -output_path \"$d\" -exe \"$3\" || exit\n# A metaprogram such as build.jai puts its own output elsewhere, so there is nothing to start.\n[ ! -x \"$d/$3\" ] || \"$d/$3\"",
+          "sh",
+          "run",
+          "${file:path}",
+          "${file:stem}"
+        ],
+        "cwd": "${file:dir}",
+        "in": "terminal",
+        "save": "all",
+        "when": {
+          "extensions": [
+            "jai"
+          ]
+        },
+        "problemPattern": "jai"
+      },
+      {
+        "id": "build-file",
+        "title": "%command.buildFile%",
+        "shell": false,
+        "command": "sh",
+        "args": [
+          "-c",
+          "case $(uname) in Darwin) n=jai-macos ;; *) n=jai-linux ;; esac\nj=$(command -v jai || command -v $n) || { echo \"Jai compiler not found: put jai or $n in PATH\" >&2; exit 127; }\ncase $1 in\nbuild) exec \"$j\" \"$2\" -quiet -no_color ;;\nproject)\n  for f in build.jai first.jai; do [ -f \"$f\" ] && exec \"$j\" \"$f\" -quiet -no_color; done\n  echo \"No build.jai or first.jai in $PWD\" >&2; exit 1 ;;\nesac\nd=$(mktemp -d) || exit\ntrap 'rm -rf \"$d\"' EXIT\n\"$j\" \"$2\" -quiet -output_path \"$d\" -exe \"$3\" || exit\n# A metaprogram such as build.jai puts its own output elsewhere, so there is nothing to start.\n[ ! -x \"$d/$3\" ] || \"$d/$3\"",
+          "sh",
+          "build",
+          "${file:path}"
+        ],
+        "cwd": "${file:dir}",
+        "in": "background",
+        "save": "all",
+        "when": {
+          "extensions": [
+            "jai"
+          ]
+        },
+        "problemPattern": "jai"
+      },
+      {
+        "id": "build-project",
+        "title": "%command.buildProject%",
+        "shell": false,
+        "command": "sh",
+        "args": [
+          "-c",
+          "case $(uname) in Darwin) n=jai-macos ;; *) n=jai-linux ;; esac\nj=$(command -v jai || command -v $n) || { echo \"Jai compiler not found: put jai or $n in PATH\" >&2; exit 127; }\ncase $1 in\nbuild) exec \"$j\" \"$2\" -quiet -no_color ;;\nproject)\n  for f in build.jai first.jai; do [ -f \"$f\" ] && exec \"$j\" \"$f\" -quiet -no_color; done\n  echo \"No build.jai or first.jai in $PWD\" >&2; exit 1 ;;\nesac\nd=$(mktemp -d) || exit\ntrap 'rm -rf \"$d\"' EXIT\n\"$j\" \"$2\" -quiet -output_path \"$d\" -exe \"$3\" || exit\n# A metaprogram such as build.jai puts its own output elsewhere, so there is nothing to start.\n[ ! -x \"$d/$3\" ] || \"$d/$3\"",
+          "sh",
+          "project"
+        ],
+        "cwd": "${project:root}",
+        "in": "background",
+        "save": "all",
+        "when": {
+          "projectFiles": [
+            "build.jai",
+            "first.jai"
+          ]
+        },
+        "problemPattern": "jai"
+      }
+    ],
+    "keybindings": [
+      {
+        "key": "ctrl+alt+n",
+        "command": "dunkbing.jai.run-file",
+        "language": "jai"
+      }
+    ],
+    "buttons": [
+      {
+        "command": "dunkbing.jai.run-file",
+        "where": "toolbar",
+        "title": "%menu.runFile%",
+        "icon": "winc:run",
+        "when": {
+          "languages": [
+            "jai"
+          ]
+        }
+      },
+      {
+        "command": "dunkbing.jai.build-project",
+        "where": "toolbar",
+        "title": "%menu.buildProject%",
+        "icon": "winc:check",
+        "when": {
+          "languages": [
+            "jai"
+          ],
+          "projectFiles": [
+            "build.jai",
+            "first.jai"
+          ]
+        }
+      }
+    ],
+    "menus": [
+      {
+        "command": "dunkbing.jai.run-file",
+        "where": [
+          "file",
+          "tab",
+          "editor"
+        ],
+        "title": "%menu.runFile%",
+        "when": {
+          "extensions": [
+            "jai"
+          ]
+        }
+      },
+      {
+        "command": "dunkbing.jai.build-file",
+        "where": [
+          "file",
+          "tab",
+          "editor"
+        ],
+        "title": "%menu.buildFile%",
+        "when": {
+          "extensions": [
+            "jai"
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "plugin.name": "Jai",
+  "plugin.description": "Run and build Jai programs, with the Jails language server.",
+  "requires.jails": "Needed for completion, hover, diagnostics and go to definition.",
+  "command.runFile": "Jai: Run File",
+  "command.buildFile": "Jai: Build File",
+  "command.buildProject": "Jai: Build Project",
+  "menu.runFile": "Run File",
+  "menu.buildFile": "Build File",
+  "menu.buildProject": "Build Project"
+}
